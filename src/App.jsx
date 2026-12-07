@@ -1,14 +1,16 @@
 import { useState, useEffect, useRef } from 'react'
-import { Bell, BellRing, Send, Twitter, Coins, Tag, Network, Gem, Hash, Copy, Check, Sprout, Rocket, Compass, Sparkles, X, Menu } from 'lucide-react'
+import { Bell, BellRing, Send, Coins, Tag, Network, Gem, Hash, Copy, Check, Sprout, Rocket, Compass, Sparkles, X, Menu } from 'lucide-react'
 import { SETTINGS } from './settings.js'
 
 const MASCOT = '/nibo-mascot.jpg'
-const ICONS = { 'bell': Bell, 'bell-ring': BellRing, 'send': Send, 'twitter': Twitter, 'coins': Coins, 'tag': Tag, 'network': Network, 'gem': Gem, 'hash': Hash, 'copy': Copy, 'check': Check, 'sprout': Sprout, 'rocket': Rocket, 'compass': Compass, 'sparkles': Sparkles, 'x': X, 'menu': Menu }
+const ICONS = { 'bell': Bell, 'bell-ring': BellRing, 'send': Send, 'coins': Coins, 'tag': Tag, 'network': Network, 'gem': Gem, 'hash': Hash, 'copy': Copy, 'check': Check, 'sprout': Sprout, 'rocket': Rocket, 'compass': Compass, 'sparkles': Sparkles, 'x': X, 'menu': Menu }
 function Icon({ n, size = 22, cls = '' }) {
   const C = ICONS[n]
   return <span className={'inline-flex ' + cls}>{C && <C size={size} aria-hidden="true" />}</span>
 }
 
+const XLogo=({size=22})=><svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>;
+const TgLogo=({size=22})=><svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>;
 function getTarget(){
   if(SETTINGS.launchTarget) return new Date(SETTINGS.launchTarget).getTime();
   try{const s=localStorage.getItem(SETTINGS.storageKey);if(s&&!isNaN(+s))return +s;}catch(e){}
@@ -67,18 +69,21 @@ function Nav(){
     </header>);
 }
 
-function Social({left}){
-  const {x,telegram}=SETTINGS.socials, live=left<=0;
-  const Btn=({url,label,icon})=> (live&&url)
-    ? <a href={url} target="_blank" rel="noopener noreferrer" className="btn b1"><Icon n={icon}/>{label}</a>
-    : <button disabled className="btn b2"><Icon n={icon}/>{label} – Coming Soon</button>;
+function SocialBtn({url,label,Logo,cls=""}){
+  return url
+    ? <a href={url} target="_blank" rel="noopener noreferrer" className={"btn b1 "+cls}><Logo size={22}/>{label}</a>
+    : <button disabled className={"btn b2 "+cls}><Logo size={22}/>{label} – Coming Soon</button>;
+}
+function Social(){
+  const {x,telegram}=SETTINGS.socials;
   return (
     <section id="community" className="max-w-4xl mx-auto px-4 py-10">
       <div className="glow p-6 sm:p-8 text-center" style={{boxShadow:"0 0 50px #a855f799,inset 0 0 30px #a855f733"}}>
         <h2 className="disp text-3xl sm:text-5xl gold">{SETTINGS.announceTitle}</h2>
         <p className="mt-2 text-lg sm:text-xl text-violet-100 font-semibold">{SETTINGS.announceText}</p>
         <div className="flex flex-wrap gap-3 justify-center mt-6">
-          <Btn url={x} label="X" icon="twitter"/><Btn url={telegram} label="Telegram" icon="send"/>
+          <SocialBtn url={x} label="Follow us on X" Logo={XLogo} cls="text-lg"/>
+          <SocialBtn url={telegram} label="Join our Telegram" Logo={TgLogo} cls="text-lg"/>
         </div>
       </div>
     </section>);
@@ -180,6 +185,10 @@ function App(){
             <a href="#token" className="btn b1 text-xl"><Icon n="sparkles"/>EXPLORE NIBO</a>
             <a href="#notify" className="btn b2 text-xl"><Icon n="bell"/>STAY TUNED</a>
           </div>
+          <div className="flex flex-wrap gap-3 mt-3">
+            <SocialBtn url={SETTINGS.socials.x} label="Follow us on X" Logo={XLogo}/>
+            <SocialBtn url={SETTINGS.socials.telegram} label="Join our Telegram" Logo={TgLogo}/>
+          </div>
         </div>
         <div className="relative order-first lg:order-none">
           <img src={MASCOT} alt="NIBO, a purple gecko wearing a golden crown and sunglasses, pointing at you" className="float mask w-full max-w-md mx-auto" width="640" height="748"/>
@@ -187,7 +196,7 @@ function App(){
         </div>
       </section>
       <section className="max-w-4xl mx-auto px-4 py-6"><Countdown left={left}/></section>
-      <Social left={left}/>
+      <Social/>
       <Notify/>
       <Token/>
       <Roadmap/>
