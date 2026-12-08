@@ -7,7 +7,7 @@ Everything configurable is in `src/settings.js`: launch target and hours, X/Tele
 
 - The countdown ends at the fixed moment in `launchTarget` (UTC), so it is identical for every visitor and device and never resets. Change that date to move the launch. If set to `null`, it falls back to a per-browser countdown of `launchHours` (120).
 - X and Telegram buttons use the official links in `socials` (set a link to `""` to show a disabled "Coming Soon" button instead).
-- Email form: with `notifyEndpoint` empty, addresses stay in the visitor's own browser and nothing is sent. Point it at a real service (a POST endpoint receiving `{ "email": "..." }`) to collect them.
+- Buy button: `buyUrl` in `settings.js` is the Pump.fun page; it opens in a new tab and never connects a wallet or buys automatically.
 
 ## Run locally
     npm install

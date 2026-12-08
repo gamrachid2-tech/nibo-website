@@ -56,13 +56,14 @@ function Countdown({left}){
 
 function Nav(){
   const [o,setO]=useState(false);
-  const links=[["Home","top"],["Countdown","countdown"],["Community","community"],["Notify","notify"],["Token","token"],["Roadmap","roadmap"]];
+  const links=[["Home","top"],["Countdown","countdown"],["Community","community"],["Buy","buy"],["Token","token"],["Roadmap","roadmap"]];
   return (
     <header className="sticky top-0 z-50 backdrop-blur-md bg-[#0b0418]/70 border-b border-violet-500/40" style={{paddingTop:"env(safe-area-inset-top,0px)"}}>
       <div className="max-w-6xl mx-auto flex items-center justify-between px-4 py-2">
         <a href="#top" className="flex items-center gap-2"><span className="disp text-3xl gold">NIBO</span><span className="hidden sm:block text-xs italic font-bold text-violet-200 -mb-1">The Little Legend</span></a>
         <nav className="hidden md:flex gap-6 font-bold">{links.map(([l,id])=><a key={id} href={"#"+id} className="hover:text-[color:var(--gold)] transition">{l}</a>)}</nav>
-        <a href="#notify" className="btn b1 !py-2 hidden md:inline-flex"><Icon n="bell" size={18}/>Stay Tuned</a>
+        <BuyBtn size="text-base" cls="!py-2 hidden md:inline-flex"/>
+        <BuyBtn size="text-sm" cls="!py-1.5 !px-3 md:hidden ml-auto mr-1"/>
         <button className="md:hidden p-2" aria-label="Menu" aria-expanded={o} onClick={()=>setO(!o)}><Icon n={o?"x":"menu"} size={28}/></button>
       </div>
       {o&&<nav className="md:hidden px-4 pb-4 grid gap-1 font-bold">{links.map(([l,id])=><a key={id} href={"#"+id} onClick={()=>setO(false)} className="glow !rounded-xl px-4 py-2">{l}</a>)}</nav>}
@@ -89,34 +90,20 @@ function Social(){
     </section>);
 }
 
-function Notify(){
-  const [email,setEmail]=useState(""),[ok,setOk]=useState(false),[msg,setMsg]=useState(""),[err,setErr]=useState("");
-  const submit=async()=>{
-    setErr("");
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setErr("Enter a valid email address.");
-    if(!ok) return setErr("Please tick the consent box to continue.");
-    if(SETTINGS.notifyEndpoint){
-      try{const r=await fetch(SETTINGS.notifyEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});
-        if(!r.ok) throw 0; setMsg("You're subscribed. We'll email you launch updates.");}
-      catch(e){return setErr("Couldn't subscribe right now. Please try again later.");}
-    } else {
-      try{const k="nibo_subs",a=JSON.parse(localStorage.getItem(k)||"[]");a.push(email);localStorage.setItem(k,JSON.stringify(a));}catch(e){}
-      setMsg("Thanks! Your email is saved on this device only. No email service is connected yet, so no notifications will be sent until the team connects one.");
-    }
-    setEmail("");
-  };
+function BuyBtn({cls="",size="text-xl"}){
+  return <a href={SETTINGS.buyUrl} target="_blank" rel="noopener noreferrer" className={"btn b1 buy "+size+" "+cls}>🚀 BUY NIBO NOW</a>;
+}
+function Risk({cls=""}){
+  return <p className={"text-xs sm:text-sm text-violet-300 "+cls}>⚠️ Crypto is high risk. No profits are guaranteed. Only spend what you can afford to lose.</p>;
+}
+function BuySection(){
   return (
-    <section id="notify" className="max-w-3xl mx-auto px-4 py-10">
-      <div className="glow p-6 sm:p-8">
-        <h2 className="disp text-3xl sm:text-4xl gold text-center">🚀 DON'T MISS THE NIBO LAUNCH!</h2>
-        {msg ? <p className="mt-5 p-4 rounded-xl bg-emerald-500/15 border border-emerald-400/60 text-emerald-100 font-semibold" role="status">✅ {msg}</p> : (
-          <div className="mt-5 grid gap-3">
-            <label className="font-bold" htmlFor="em">Email address</label>
-            <input id="em" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" className="w-full rounded-xl bg-[#0b0418] border-2 border-violet-500/60 px-4 py-3 text-lg"/>
-            <label className="flex gap-3 items-start text-sm text-violet-200"><input type="checkbox" checked={ok} onChange={e=>setOk(e.target.checked)} className="mt-1 w-5 h-5 accent-fuchsia-500"/>I agree to receive NIBO launch updates by email. My address is used only for this and I can unsubscribe any time.</label>
-            {err&&<p className="text-rose-300 font-semibold" role="alert">{err}</p>}
-            <button onClick={submit} className="btn b1 text-xl"><Icon n="bell-ring"/>NOTIFY ME!</button>
-          </div>)}
+    <section id="buy" className="max-w-3xl mx-auto px-4 py-10">
+      <div className="glow p-6 sm:p-10 text-center" style={{boxShadow:"0 0 50px #a855f799,inset 0 0 30px #a855f733"}}>
+        <h2 className="disp text-3xl sm:text-5xl gold">READY TO JOIN THE LEGEND?</h2>
+        <p className="mt-2 text-violet-100 text-lg font-semibold">NIBO is on Pump.fun. The button opens the official coin page in a new tab. You connect and confirm everything yourself.</p>
+        <div className="mt-6"><BuyBtn size="text-2xl sm:text-3xl !px-8 sm:!px-12 !py-4" cls="w-full sm:w-auto"/></div>
+        <Risk cls="mt-4"/>
       </div>
     </section>);
 }
@@ -183,12 +170,13 @@ function App(){
           <p className="mt-3 text-violet-100 text-lg max-w-lg">A purple gecko with a golden crown, shades on, and a royal mission: a meme coin built for fun and community. Strap in and watch the countdown.</p>
           <div className="flex flex-wrap gap-3 mt-6">
             <a href="#token" className="btn b1 text-xl"><Icon n="sparkles"/>EXPLORE NIBO</a>
-            <a href="#notify" className="btn b2 text-xl"><Icon n="bell"/>STAY TUNED</a>
+            <BuyBtn size="text-xl"/>
           </div>
           <div className="flex flex-wrap gap-3 mt-3">
             <SocialBtn url={SETTINGS.socials.x} label="Follow us on X" Logo={XLogo}/>
             <SocialBtn url={SETTINGS.socials.telegram} label="Join our Telegram" Logo={TgLogo}/>
           </div>
+          <Risk cls="mt-3 max-w-md"/>
         </div>
         <div className="relative order-first lg:order-none">
           <img src={MASCOT} alt="NIBO, a purple gecko wearing a golden crown and sunglasses, pointing at you" className="float mask w-full max-w-md mx-auto" width="640" height="748"/>
@@ -197,7 +185,7 @@ function App(){
       </section>
       <section className="max-w-4xl mx-auto px-4 py-6"><Countdown left={left}/></section>
       <Social/>
-      <Notify/>
+      <BuySection/>
       <Token/>
       <Roadmap/>
     </main>

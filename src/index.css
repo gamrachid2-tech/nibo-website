@@ -27,3 +27,5 @@ body{margin:0;background:radial-gradient(1200px 700px at 80% -10%,#4c1d95 0,tran
 .conf{position:fixed;top:-20px;width:10px;height:14px;z-index:60;animation:fall 3.5s linear forwards;pointer-events:none}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .mask{-webkit-mask-image:radial-gradient(ellipse 70% 72% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 70% 72% at 50% 50%,#000 55%,transparent 100%)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+.buy{animation:bp 2s ease-in-out infinite;font-family:'Baloo 2',sans-serif;letter-spacing:.02em}@keyframes bp{50%{box-shadow:0 0 44px #e879f9,0 0 8px #fff3 inset}}
